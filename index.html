@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" class="light">
+<html lang="fa" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -53,6 +53,10 @@
     };
   </script>
   <style>
+    :root { color-scheme: dark; --eitaa-bg: #000000; --eitaa-text: #f8fafc; --eitaa-hint: #94a3b8; --eitaa-button: #3d846d; }
+    html.dark body { background-color: var(--eitaa-bg, #000000); color: var(--eitaa-text, #f8fafc); }
+    html.light { color-scheme: light; }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: var(--eitaa-hint, #94a3b8); opacity: .9; }
     * {
       font-family: 'Vazirmatn', 'Tahoma', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -325,15 +329,15 @@
               <div class="grid grid-cols-3 gap-3 mb-4">
                 <div>
                   <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">سال</label>
-                  <input id="calc-years" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="calc-years" type="number" min="0" placeholder="تعداد سال" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">ماه (۳۰ روز)</label>
-                  <input id="calc-months" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="calc-months" type="number" min="0" placeholder="تعداد ماه" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">روز</label>
-                  <input id="calc-days" type="number" min="0" value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="calc-days" type="number" min="0" placeholder="تعداد روز" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
               </div>
               <div class="flex items-center justify-between bg-emeraldCalm-50/70 dark:bg-emeraldCalm-900/20 px-4 py-3 rounded-xl mb-4 text-xs">
@@ -351,11 +355,11 @@
                 <span class="w-9 h-9 rounded-xl bg-goldSoft-50 dark:bg-amber-900/30 text-goldSoft-600 dark:text-amber-300 flex items-center justify-center">📝</span>
                 <h3 class="text-base font-bold">یادداشت فقهی و شخصی نمازها</h3>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">موارد احتیاط، سفرها یا نظر مرجع تقلید خود را یادداشت کنید.</p>
-              <textarea id="prayer-note-input" rows="5" placeholder="مثلاً: نمازهای دوران دانشجویی به صورت تقریبی محاسبه شده است..." class="flex-1 w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500 resize-none"></textarea>
-              <button type="button" data-action="save-prayer-note" class="mt-3 self-end px-5 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-semibold transition">
-                ذخیره یادداشت
-              </button>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">برای هر موضوع یک یادداشت مستقل بسازید؛ مثل محاسبه اولیه، روزهای سفر، نظر مرجع یا موارد احتیاط.</p>
+              <input id="prayer-note-title" type="text" maxlength="70" placeholder="عنوان یادداشت؛ مثلاً محاسبه دوران تحصیل" class="w-full mb-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+              <textarea id="prayer-note-input" rows="4" placeholder="جزئیات یادداشت را اینجا بنویسید…" class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500 resize-y"></textarea>
+              <div class="flex items-center justify-between gap-2 mt-3"><span id="prayer-note-count" class="text-[11px] text-slate-400">۰ نویسه</span><button type="button" data-action="save-prayer-note" class="px-5 py-2.5 rounded-xl bg-slate-800 dark:bg-emeraldCalm-700 hover:opacity-90 text-white text-xs font-semibold transition">+ ثبت یادداشت</button></div>
+              <div id="prayer-notes-list" class="mt-4 space-y-2"></div>
             </div>
           </div>
         </section>
@@ -397,7 +401,7 @@
                 <button type="button" data-action="fast-update" data-type="regular" data-op="add" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-sm font-semibold transition">+ افزودن</button>
               </div>
               <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                <input id="manual-fast-regular" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-goldSoft-500" />
+                <input id="manual-fast-regular" type="number" min="0" placeholder="تعداد روز باقی‌مانده" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-goldSoft-500" />
                 <button type="button" data-action="fast-manual" data-type="regular" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-medium hover:opacity-90 transition">ثبت عدد</button>
               </div>
             </div>
@@ -423,7 +427,7 @@
                 <button type="button" data-action="fast-update" data-type="extra" data-op="add" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-sm font-semibold transition">+ افزودن</button>
               </div>
               <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                <input id="manual-fast-extra" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500" />
+                <input id="manual-fast-extra" type="number" min="0" placeholder="تعداد روز باقی‌مانده" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500" />
                 <button type="button" data-action="fast-manual" data-type="extra" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-medium hover:opacity-90 transition">ثبت عدد</button>
               </div>
             </div>
@@ -482,7 +486,7 @@
                   <div class="grid grid-cols-3 gap-1.5">
                     <select id="ayat-event-day" class="w-full px-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500"></select>
                     <select id="ayat-event-month" class="w-full px-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500"></select>
-                    <input id="ayat-event-year" type="number" min="1300" max="1500" class="w-full px-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500" />
+                    <input id="ayat-event-year" type="number" min="1300" max="1500" placeholder="سال" class="w-full px-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500" />
                   </div>
                 </div>
               </div>
@@ -507,7 +511,7 @@
           <div class="bg-white dark:bg-darkCard rounded-3xl p-5 sm:p-6 shadow-sm border border-emeraldCalm-100/80 dark:border-slate-800">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
-                <h3 class="text-base font-bold">عملکرد ۷ روز اخیر</h3>
+                <h3 class="text-base font-bold">عملکرد در بازه انتخابی</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400">مقایسه روزانه نماز قضا، روزه و نماز آیات انجام‌شده</p>
               </div>
               <div class="flex flex-wrap gap-2">
@@ -519,9 +523,16 @@
                 </label>
               </div>
             </div>
-            <div class="relative h-64 w-full">
-              <canvas id="weeklyBarChart"></canvas>
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <label for="report-period" class="text-xs text-slate-500 dark:text-slate-400">بازه گزارش:</label>
+              <select id="report-period" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="7">۷ روز اخیر</option><option value="30">۳۰ روز اخیر</option><option value="90">۹۰ روز اخیر</option><option value="all">کل تاریخچه</option>
+              </select>
+              <span id="report-period-caption" class="text-[11px] text-slate-400"></span>
             </div>
+            <div id="report-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5"></div>
+            <div class="relative h-64 w-full"><canvas id="weeklyBarChart"></canvas></div>
+            <div id="report-breakdown" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5"></div>
           </div>
 
           <div class="bg-white dark:bg-darkCard rounded-3xl p-5 sm:p-6 shadow-sm border border-emeraldCalm-100/80 dark:border-slate-800">
@@ -592,17 +603,70 @@
               <div class="space-y-4">
                 <div>
                   <label class="block text-xs font-medium mb-1.5">هدف نماز قضا در روز (تعداد نماز)</label>
-                  <input id="setting-daily-prayers" type="number" min="0" value="0" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="setting-daily-prayers" type="number" min="0" placeholder="مثلاً ۵ نماز" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
                 <div>
                   <label class="block text-xs font-medium mb-1.5">هدف روزه قضا در هفته (روز)</label>
-                  <input id="setting-weekly-fasts" type="number" min="0" value="0" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="setting-weekly-fasts" type="number" min="0" placeholder="مثلاً ۲ روز" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
                 <button type="button" data-action="save-settings" class="w-full py-3 rounded-xl bg-emeraldCalm-600 hover:bg-emeraldCalm-700 text-white text-sm font-semibold transition">ذخیره اهداف</button>
               </div>
             </div>
 
             <div class="space-y-5">
+              <div class="bg-white dark:bg-darkCard rounded-3xl p-6 shadow-sm border border-emeraldCalm-100/80 dark:border-slate-800">
+                <h3 class="text-base font-bold mb-1">یادآوری‌ها و گزارش هفتگی</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">تنظیمات هر کاربر جداگانه ذخیره می‌شود.</p>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <label for="notify-prayer-enabled" class="text-sm font-semibold">یادآوری روزانه نماز قضا</label>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">یادآوری برای پیگیری نمازهای قضا</p>
+                    </div>
+                    <input id="notify-prayer-enabled" type="checkbox" class="w-5 h-5 accent-emerald-600">
+                  </div>
+                  <div>
+                    <label for="notify-prayer-time" class="block text-xs font-medium mb-1.5">ساعت یادآوری نماز</label>
+                    <input id="notify-prayer-time" type="time" value="20:00" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                  </div>
+                  <div class="border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <label for="notify-fast-enabled" class="text-sm font-semibold">یادآوری روزانه روزه قضا</label>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">یادآوری برای بررسی برنامه روزه قضا</p>
+                      </div>
+                      <input id="notify-fast-enabled" type="checkbox" class="w-5 h-5 accent-emerald-600">
+                    </div>
+                    <div class="mt-3">
+                      <label for="notify-fast-time" class="block text-xs font-medium mb-1.5">ساعت یادآوری روزه</label>
+                      <input id="notify-fast-time" type="time" value="20:30" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                  </div>
+                  <div class="border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <div class="flex items-center justify-between gap-3">
+                      <div>
+                        <label for="notify-weekly-enabled" class="text-sm font-semibold">گزارش هفتگی پیشرفت</label>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">خلاصه هفتگی نماز و روزه‌های ثبت‌شده</p>
+                      </div>
+                      <input id="notify-weekly-enabled" type="checkbox" class="w-5 h-5 accent-emerald-600">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-3">
+                      <div>
+                        <label for="notify-weekly-day" class="block text-xs font-medium mb-1.5">روز گزارش</label>
+                        <select id="notify-weekly-day" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                          <option value="6">شنبه</option><option value="0">یکشنبه</option><option value="1">دوشنبه</option><option value="2">سه‌شنبه</option><option value="3">چهارشنبه</option><option value="4">پنجشنبه</option><option value="5">جمعه</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="notify-weekly-time" class="block text-xs font-medium mb-1.5">ساعت گزارش</label>
+                        <input id="notify-weekly-time" type="time" value="19:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" data-action="save-settings" class="w-full py-3 rounded-xl bg-emeraldCalm-600 hover:bg-emeraldCalm-700 text-white text-sm font-semibold transition">ذخیره تنظیمات یادآوری</button>
+                  <p class="text-[11px] leading-6 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3">فعلاً این بخش برای ثبت ترجیحات شماست؛ ارسال واقعی پیام‌ها پس از اتصال زمان‌بندی سمت سرور فعال می‌شود.</p>
+                </div>
+              </div>
               <div class="bg-white dark:bg-darkCard rounded-3xl p-6 shadow-sm border border-emeraldCalm-100/80 dark:border-slate-800 flex items-center justify-between">
                 <div>
                   <h3 class="text-base font-bold">ظاهر برنامه</h3>
@@ -709,7 +773,7 @@
         settings: 'تنظیمات و هدف‌گذاری',
       };
 
-      function createEmptyState(theme = 'light', onboarded = false) {
+      function createEmptyState(theme = 'dark', onboarded = false) {
         return {
           theme,
           onboarded,
@@ -721,6 +785,7 @@
             isha: { remaining: 0, done: 0 },
           },
           prayerNote: '',
+          notes: [],
           fasts: {
             regular: { remaining: 0, done: 0 },
             extra: { remaining: 0, done: 0 },
@@ -734,6 +799,15 @@
           settings: {
             dailyPrayersGoal: 0,
             weeklyFastsGoal: 0,
+            notifications: {
+              prayerEnabled: false,
+              prayerTime: '20:00',
+              fastEnabled: false,
+              fastTime: '20:30',
+              weeklyReportEnabled: false,
+              weeklyReportDay: '6',
+              weeklyReportTime: '19:00'
+            }
           },
           history: []
         };
@@ -785,16 +859,27 @@
       ========================================= */
       function normalizeState(parsed) {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          return createEmptyState('light', false);
+          return createEmptyState('dark', false);
         }
-        const base = createEmptyState(parsed.theme === 'dark' ? 'dark' : 'light', Boolean(parsed.onboarded));
+        const base = createEmptyState(parsed.theme === 'light' ? 'light' : 'dark', Boolean(parsed.onboarded));
         return {
           ...base,
           ...parsed,
           prayers: { ...base.prayers, ...(parsed.prayers || {}) },
           fasts: { ...base.fasts, ...(parsed.fasts || {}) },
           ayat: { ...base.ayat, ...(parsed.ayat || {}), events: Array.isArray(parsed.ayat?.events) ? parsed.ayat.events : [] },
-          settings: { ...base.settings, ...(parsed.settings || {}) },
+          settings: {
+            ...base.settings,
+            ...(parsed.settings || {}),
+            notifications: {
+              ...base.settings.notifications,
+              ...((parsed.settings || {}).notifications || {})
+            }
+          },
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [
+            ...(parsed.prayerNote ? [{ id: 'legacy_prayer_note', category: 'prayer', title: 'یادداشت قبلی نمازها', body: parsed.prayerNote, createdAt: new Date().toISOString() }] : []),
+            ...(parsed.fastNote ? [{ id: 'legacy_fast_note', category: 'fast', title: 'یادداشت قبلی روزه‌ها', body: parsed.fastNote, createdAt: new Date().toISOString() }] : [])
+          ],
           history: Array.isArray(parsed.history) ? parsed.history : []
         };
       }
@@ -802,10 +887,10 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createEmptyState('light', false);
+          if (!raw) return createEmptyState('dark', false);
           return normalizeState(JSON.parse(raw));
         } catch (err) {
-          return createEmptyState('light', false);
+          return createEmptyState('dark', false);
         }
       }
 
@@ -1092,6 +1177,37 @@
       /* =========================================
          THEME & NAVIGATION
       ========================================= */
+      function syncEitaaTheme() {
+        const app = window.Eitaa?.WebApp;
+        if (!app) { if (!localStorage.getItem(`${STORAGE_KEY}_theme_user`)) state.theme = 'dark'; return; }
+        try {
+          const scheme = app.colorScheme;
+          if (scheme === 'dark' || scheme === 'light') state.theme = scheme;
+          else {
+            const bg = app.themeParams?.bg_color;
+            if (bg && /^#([0-9a-f]{6})$/i.test(bg)) {
+              const n = parseInt(bg.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
+              state.theme = (0.2126*r + 0.7152*g + 0.0722*b) < 128 ? 'dark' : 'light';
+            } else state.theme = 'dark';
+          }
+          const params = app.themeParams || {};
+          const root = document.documentElement;
+          if (params.bg_color) root.style.setProperty('--eitaa-bg', params.bg_color);
+          if (params.text_color) root.style.setProperty('--eitaa-text', params.text_color);
+          if (params.hint_color) root.style.setProperty('--eitaa-hint', params.hint_color);
+          if (params.button_color) root.style.setProperty('--eitaa-button', params.button_color);
+          if (typeof app.onEvent === 'function') app.onEvent('themeChanged', () => {
+            const next = app.colorScheme;
+            const currentParams = app.themeParams || {};
+            if (currentParams.bg_color) root.style.setProperty('--eitaa-bg', currentParams.bg_color);
+            if (currentParams.text_color) root.style.setProperty('--eitaa-text', currentParams.text_color);
+            if (currentParams.hint_color) root.style.setProperty('--eitaa-hint', currentParams.hint_color);
+            if (currentParams.button_color) root.style.setProperty('--eitaa-button', currentParams.button_color);
+            if ((next === 'dark' || next === 'light') && !localStorage.getItem(`${STORAGE_KEY}_theme_user`)) { state.theme = next; saveState(); applyTheme(); }
+          });
+        } catch (_) { state.theme = 'dark'; }
+      }
+
       function applyTheme() {
         const isDark = state.theme === 'dark';
         document.documentElement.classList.toggle('dark', isDark);
@@ -1102,6 +1218,7 @@
 
       function toggleTheme() {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(`${STORAGE_KEY}_theme_user`, '1');
         saveState();
         applyTheme();
       }
@@ -1255,36 +1372,36 @@
                 <div class="grid grid-cols-3 gap-2">
                   <div>
                     <span class="block text-[10px] text-slate-500 mb-1">سال</span>
-                    <input id="tour-years" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                    <input id="tour-years" type="number" min="0" placeholder="سال" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                   </div>
                   <div>
                     <span class="block text-[10px] text-slate-500 mb-1">ماه (۳۰ روز)</span>
-                    <input id="tour-months" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                    <input id="tour-months" type="number" min="0" placeholder="ماه" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                   </div>
                   <div>
                     <span class="block text-[10px] text-slate-500 mb-1">روز</span>
-                    <input id="tour-days" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                    <input id="tour-days" type="number" min="0" placeholder="روز" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                   </div>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-medium mb-1">روزه قضا عادی</label>
-                  <input id="tour-fast-regular" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-goldSoft-500">
+                  <input id="tour-fast-regular" type="number" min="0" placeholder="تعداد روز" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-goldSoft-500">
                 </div>
                 <div>
                   <label class="block text-xs font-medium mb-1">روزه استیجاری/احتیاط</label>
-                  <input id="tour-fast-extra" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="tour-fast-extra" type="number" min="0" placeholder="تعداد روز" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-medium mb-1">تعداد نماز آیات</label>
-                  <input id="tour-ayat" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500">
+                  <input id="tour-ayat" type="number" min="0" placeholder="تعداد نماز آیات" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500">
                 </div>
                 <div>
                   <label class="block text-xs font-medium mb-1">هدف روزانه (نماز)</label>
-                  <input id="tour-daily-goal" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
+                  <input id="tour-daily-goal" type="number" min="0" placeholder="مثلاً ۵ نماز" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500">
                 </div>
               </div>
             </div>
@@ -1472,9 +1589,9 @@
         if (total <= 0) { showToast('حداقل یک عدد بزرگ‌تر از صفر وارد کنید', 'warning'); return; }
         PRAYER_META.forEach(p => { state.prayers[p.key].remaining += total; });
         addHistoryLog('prayer', 'add', 'all', total, `محاسبه اولیه (${toFaDigits(total)} روز به هر نماز)`);
-        document.getElementById('calc-years').value = 0;
-        document.getElementById('calc-months').value = 0;
-        document.getElementById('calc-days').value = 0;
+        document.getElementById('calc-years').value = '';
+        document.getElementById('calc-months').value = '';
+        document.getElementById('calc-days').value = '';
         updateCalcPreview();
         saveState();
         renderAll();
@@ -1561,6 +1678,15 @@
         if (guardDemoAction()) return;
         state.settings.dailyPrayersGoal = Math.max(0, parseInt(document.getElementById('setting-daily-prayers').value, 10) || 0);
         state.settings.weeklyFastsGoal = Math.max(0, parseInt(document.getElementById('setting-weekly-fasts').value, 10) || 0);
+        state.settings.notifications = {
+          prayerEnabled: document.getElementById('notify-prayer-enabled').checked,
+          prayerTime: document.getElementById('notify-prayer-time').value || '20:00',
+          fastEnabled: document.getElementById('notify-fast-enabled').checked,
+          fastTime: document.getElementById('notify-fast-time').value || '20:30',
+          weeklyReportEnabled: document.getElementById('notify-weekly-enabled').checked,
+          weeklyReportDay: document.getElementById('notify-weekly-day').value || '6',
+          weeklyReportTime: document.getElementById('notify-weekly-time').value || '19:00'
+        };
         saveState();
         renderAll();
         showToast('اهداف جدید ذخیره شد', 'success');
@@ -1596,7 +1722,11 @@
               fasts: { ...base.fasts, ...parsed.fasts },
               ayat: { ...base.ayat, ...(parsed.ayat || {}) },
               settings: { ...base.settings, ...(parsed.settings || {}) },
-              history: Array.isArray(parsed.history) ? parsed.history : []
+              notes: Array.isArray(parsed.notes) ? parsed.notes : [
+            ...(parsed.prayerNote ? [{ id: 'legacy_prayer_note', category: 'prayer', title: 'یادداشت قبلی نمازها', body: parsed.prayerNote, createdAt: new Date().toISOString() }] : []),
+            ...(parsed.fastNote ? [{ id: 'legacy_fast_note', category: 'fast', title: 'یادداشت قبلی روزه‌ها', body: parsed.fastNote, createdAt: new Date().toISOString() }] : [])
+          ],
+          history: Array.isArray(parsed.history) ? parsed.history : []
             };
             saveState();
             applyTheme();
@@ -1699,6 +1829,47 @@
         }
       }
 
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      }
+
+      function addNote(category) {
+        if (guardDemoAction()) return;
+        const isPrayer = category === 'prayer';
+        const titleEl = document.getElementById(isPrayer ? 'prayer-note-title' : 'fast-note-title');
+        const bodyEl = document.getElementById(isPrayer ? 'prayer-note-input' : 'fast-note-input');
+        const title = titleEl.value.trim();
+        const body = bodyEl.value.trim();
+        if (!body) { showToast('متن یادداشت را وارد کنید', 'warning'); bodyEl.focus(); return; }
+        state.notes = Array.isArray(state.notes) ? state.notes : [];
+        state.notes.unshift({ id: `note_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, category, title: title || (isPrayer ? 'یادداشت نماز قضا' : 'یادداشت روزه قضا'), body, createdAt: new Date().toISOString() });
+        titleEl.value = ''; bodyEl.value = '';
+        saveState(); renderNotes(); updateNoteCounters();
+        showToast('یادداشت ثبت شد', 'success');
+      }
+
+      function deleteNote(id) {
+        state.notes = (state.notes || []).filter(n => n.id !== id);
+        saveState(); renderNotes();
+        showToast('یادداشت حذف شد', 'success');
+      }
+
+      function renderNotes() {
+        const notes = Array.isArray(getViewState().notes) ? getViewState().notes : [];
+        for (const [category, listId] of [['prayer','prayer-notes-list'],['fast','fast-notes-list']]) {
+          const el = document.getElementById(listId); if (!el) continue;
+          const items = notes.filter(n => n.category === category);
+          el.innerHTML = items.length ? items.map(n => `<article class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><h4 class="text-xs font-bold">${escapeHtml(n.title)}</h4><p class="text-[10px] text-slate-400 mt-1">${escapeHtml(formatFaDate(new Date(n.createdAt), true))}</p></div><button type="button" data-action="delete-note" data-id="${escapeHtml(n.id)}" class="text-rose-500 text-xs shrink-0">حذف</button></div><p class="text-xs leading-6 whitespace-pre-wrap mt-2 text-slate-600 dark:text-slate-300">${escapeHtml(n.body)}</p></article>`).join('') : '<p class="text-xs text-slate-400 text-center py-3">هنوز یادداشتی ثبت نشده است.</p>';
+        }
+      }
+
+      function updateNoteCounters() {
+        for (const [inputId, countId] of [['prayer-note-input','prayer-note-count'],['fast-note-input','fast-note-count']]) {
+          const input = document.getElementById(inputId), count = document.getElementById(countId);
+          if (input && count) count.textContent = `${toFaDigits(input.value.length)} نویسه`;
+        }
+      }
+
       function renderPrayers() {
         const s = getViewState();
         const grid = document.getElementById('prayers-grid');
@@ -1724,13 +1895,13 @@
                 <button type="button" data-action="prayer-update" data-key="${meta.key}" data-op="add" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition">+ افزودن (۱)</button>
               </div>
               <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                <input id="manual-prayer-${meta.key}" type="number" min="0" value="${p.remaining}" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500" />
+                <input id="manual-prayer-${meta.key}" type="number" min="0" placeholder="تعداد نماز باقی‌مانده" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emeraldCalm-500" />
                 <button type="button" data-action="prayer-manual" data-key="${meta.key}" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 text-white text-xs font-medium hover:opacity-90 transition">ثبت عدد</button>
               </div>
             </div>
           `;
         }).join('');
-        document.getElementById('prayer-note-input').value = s.prayerNote || '';
+        // Notes are managed as individual entries in the notebook.
       }
 
       function renderFasts() {
@@ -1741,15 +1912,15 @@
         document.getElementById('fast-regular-done').textContent = toFaDigits(reg.done);
         document.getElementById('fast-extra-rem').textContent = toFaDigits(ext.remaining);
         document.getElementById('fast-extra-done').textContent = toFaDigits(ext.done);
-        document.getElementById('manual-fast-regular').value = reg.remaining;
-        document.getElementById('manual-fast-extra').value = ext.remaining;
+        document.getElementById('manual-fast-regular').value = '';
+        document.getElementById('manual-fast-extra').value = '';
 
         const totalDone = reg.done + ext.done;
         const totalAll = totalDone + reg.remaining + ext.remaining;
         const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
         document.getElementById('fasts-progress-label').textContent = `${toFaDigits(pct)}٪ تکمیل شده`;
         document.getElementById('fasts-progress-bar').style.width = `${pct}%`;
-        document.getElementById('fast-note-input').value = s.fastNote || '';
+        // Notes are managed as individual entries in the notebook.
       }
 
       function renderAyat() {
@@ -1797,8 +1968,43 @@
       }
 
       function renderSettings() {
-        document.getElementById('setting-daily-prayers').value = state.settings.dailyPrayersGoal;
-        document.getElementById('setting-weekly-fasts').value = state.settings.weeklyFastsGoal;
+        document.getElementById('setting-daily-prayers').value = '';
+        document.getElementById('setting-weekly-fasts').value = '';
+        const n = state.settings.notifications || {};
+        document.getElementById('notify-prayer-enabled').checked = Boolean(n.prayerEnabled);
+        document.getElementById('notify-prayer-time').value = n.prayerTime || '20:00';
+        document.getElementById('notify-fast-enabled').checked = Boolean(n.fastEnabled);
+        document.getElementById('notify-fast-time').value = n.fastTime || '20:30';
+        document.getElementById('notify-weekly-enabled').checked = Boolean(n.weeklyReportEnabled);
+        document.getElementById('notify-weekly-day').value = String(n.weeklyReportDay ?? '6');
+        document.getElementById('notify-weekly-time').value = n.weeklyReportTime || '19:00';
+      }
+
+      function getReportItems() {
+        const s = getViewState();
+        const period = document.getElementById('report-period')?.value || '7';
+        const cutoff = period === 'all' ? 0 : Date.now() - Number(period) * 86400000;
+        return s.history.filter(h => new Date(h.timestamp).getTime() >= cutoff);
+      }
+
+      function renderReportSummary() {
+        const s = getViewState(), items = getReportItems();
+        const done = items.filter(h => h.action === 'done');
+        const sum = (cat) => done.filter(h => h.category === cat).reduce((n,h) => n + (cat === 'prayer' && h.target === 'all' ? h.amount * 5 : Number(h.amount || 0)), 0);
+        const total = sum('prayer') + sum('fast') + sum('ayat');
+        const days = new Set(done.map(h => getDayKey(new Date(h.timestamp)))).size;
+        const cards = [
+          ['مجموع انجام‌شده', total, 'در بازه انتخابی'],
+          ['نماز قضا', sum('prayer'), 'واحد نماز'],
+          ['روزه قضا', sum('fast'), 'روز'],
+          ['روزهای دارای فعالیت', days, 'روز فعال']
+        ];
+        const box = document.getElementById('report-summary');
+        if (box) box.innerHTML = cards.map(([label,value,sub]) => `<div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"><p class="text-[11px] text-slate-500 dark:text-slate-400">${label}</p><p class="text-2xl font-extrabold mt-1">${toFaDigits(value)}</p><p class="text-[10px] text-slate-400 mt-1">${sub}</p></div>`).join('');
+        const breakdown = document.getElementById('report-breakdown');
+        if (breakdown) breakdown.innerHTML = [ ['نماز آیات',sum('ayat'),'فعالیت ثبت‌شده'], ['تعداد ثبت‌ها',done.length,'عملیات انجام‌شده'], ['آخرین فعالیت', items.length ? formatFaDate(new Date(Math.max(...items.map(x=>new Date(x.timestamp).getTime()))), true) : '—','تاریخ'] ].map(([a,b,c])=>`<div class="rounded-xl p-3 bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-700"><p class="text-xs text-slate-500 dark:text-slate-400">${a}</p><p class="font-bold mt-1">${typeof b === 'number' ? toFaDigits(b) : b}</p><p class="text-[10px] text-slate-400">${c}</p></div>`).join('');
+        const cap = document.getElementById('report-period-caption');
+        if (cap) cap.textContent = `${toFaDigits(items.length)} رویداد در تاریخچه${(document.getElementById('report-period')?.value === 'all') ? '؛ نمودار ۳۰ روز اخیر' : ''}`;
       }
 
       function renderCharts() {
@@ -1832,7 +2038,9 @@
           if (barChart) barChart.destroy();
           const labels = [];
           const dayKeys = [];
-          for (let i = 6; i >= 0; i--) {
+          const selectedPeriod = document.getElementById('report-period')?.value || '7';
+          const chartDays = selectedPeriod === 'all' ? 30 : Math.min(Number(selectedPeriod), 90);
+          for (let i = chartDays - 1; i >= 0; i--) {
             const d = new Date();
             d.setDate(d.getDate() - i);
             dayKeys.push(getDayKey(d));
@@ -1872,7 +2080,10 @@
         renderFasts();
         renderAyat();
         renderHistoryTable();
+        renderNotes();
+        updateNoteCounters();
         renderSettings();
+        renderReportSummary();
         renderCharts();
       }
 
@@ -1915,10 +2126,10 @@
             applyPrayerCalculator();
             break;
           case 'save-prayer-note':
-            if (guardDemoAction()) return;
-            state.prayerNote = document.getElementById('prayer-note-input').value.trim();
-            saveState();
-            showToast('یادداشت نمازها ذخیره شد', 'success');
+            addNote('prayer');
+            break;
+          case 'delete-note':
+            deleteNote(btn.dataset.id);
             break;
           case 'fast-update':
             updateFast(btn.dataset.type, btn.dataset.op);
@@ -1927,10 +2138,7 @@
             editFastManual(btn.dataset.type);
             break;
           case 'save-fast-note':
-            if (guardDemoAction()) return;
-            state.fastNote = document.getElementById('fast-note-input').value.trim();
-            saveState();
-            showToast('یادداشت روزه‌ها ذخیره شد', 'success');
+            addNote('fast');
             break;
           case 'ayat-update':
             updateAyat(btn.dataset.op);
@@ -2010,6 +2218,8 @@
       });
 
       document.addEventListener('input', (e) => {
+        if (['prayer-note-input', 'fast-note-input'].includes(e.target.id)) updateNoteCounters();
+        if (e.target.id === 'report-period') { renderReportSummary(); renderCharts(); }
         if (['calc-years', 'calc-months', 'calc-days'].includes(e.target.id)) {
           updateCalcPreview();
         }
@@ -2022,6 +2232,7 @@
         document.getElementById('today-date-badge').textContent = formatFaDate(new Date());
         await initializeCloudSession();
         initShamsiDatePicker();
+        syncEitaaTheme();
         applyTheme();
         renderAll();
         switchTab('dashboard');
