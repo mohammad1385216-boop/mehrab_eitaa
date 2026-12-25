@@ -213,6 +213,7 @@
           <span id="demo-mode-pill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-200 dark:border-amber-700">
             پیش‌نمایش نمونه
           </span>
+          <span id="cloud-status" role="status" aria-live="polite" class="inline-flex items-center px-2.5 py-1.5 rounded-full text-[10px] sm:text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800">در حال اتصال…</span>
           <span id="today-date-badge" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-emeraldCalm-50 text-emeraldCalm-700 dark:bg-emeraldCalm-900/40 dark:text-emeraldCalm-300 border border-emeraldCalm-100 dark:border-emeraldCalm-800"></span>
           <button type="button" data-action="toggle-theme" class="lg:hidden p-2.5 rounded-xl bg-white dark:bg-darkCard border border-slate-200 dark:border-slate-700 shadow-sm text-base leading-none" title="تغییر تم">
             <span class="theme-icon-el">🌙</span>
@@ -677,7 +678,13 @@
       /* =========================================
          CONSTANTS & DEFAULT (ALL-ZERO) STATE
       ========================================= */
-      const STORAGE_KEY = 'mehrab_qaza_app_v3';
+      const STORAGE_KEY_BASE = 'mehrab_qaza_app_v3';
+      let STORAGE_KEY = STORAGE_KEY_BASE + '_offline';
+
+      // کلید عمومی Supabase برای استفاده در مرورگر؛ کلیدهای محرمانه هرگز اینجا قرار نمی‌گیرند.
+      const SUPABASE_URL = 'https://ubxqplbecnnboqqzmvdy.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_JHbPwQmd2AgAiWMhleYmfQ_0J7NJED0';
+      const SESSION_STORAGE_KEY = 'mehrab_session_token_v1';
 
       const PRAYER_META = [
         { key: 'fajr', label: 'نماز صبح', icon: '🌅' },
@@ -776,21 +783,27 @@
       /* =========================================
          STORAGE & HELPERS
       ========================================= */
+      function normalizeState(parsed) {
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return createEmptyState('light', false);
+        }
+        const base = createEmptyState(parsed.theme === 'dark' ? 'dark' : 'light', Boolean(parsed.onboarded));
+        return {
+          ...base,
+          ...parsed,
+          prayers: { ...base.prayers, ...(parsed.prayers || {}) },
+          fasts: { ...base.fasts, ...(parsed.fasts || {}) },
+          ayat: { ...base.ayat, ...(parsed.ayat || {}), events: Array.isArray(parsed.ayat?.events) ? parsed.ayat.events : [] },
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return createEmptyState('light', false);
-          const parsed = JSON.parse(raw);
-          const base = createEmptyState(parsed.theme === 'dark' ? 'dark' : 'light', Boolean(parsed.onboarded));
-          return {
-            ...base,
-            ...parsed,
-            prayers: { ...base.prayers, ...(parsed.prayers || {}) },
-            fasts: { ...base.fasts, ...(parsed.fasts || {}) },
-            ayat: { ...base.ayat, ...(parsed.ayat || {}), events: Array.isArray(parsed.ayat?.events) ? parsed.ayat.events : [] },
-            settings: { ...base.settings, ...(parsed.settings || {}) },
-            history: Array.isArray(parsed.history) ? parsed.history : []
-          };
+          return normalizeState(JSON.parse(raw));
         } catch (err) {
           return createEmptyState('light', false);
         }
@@ -799,8 +812,169 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(`${STORAGE_KEY}_modified_at`, String(Date.now()));
         } catch (err) {
           showToast('خطا در ذخیره‌سازی محلی مرورگر', 'error');
+        }
+        scheduleCloudSave();
+      }
+
+      /* =========================================
+         EITAA AUTH & SUPABASE CLOUD SYNC
+      ========================================= */
+      let cloudSessionToken = null;
+      let cloudUserId = null;
+      let cloudReady = false;
+      let cloudSaveTimer = null;
+      let cloudSaveInFlight = false;
+      let cloudSavePending = false;
+
+      function setCloudStatus(message, mode = 'info') {
+        const el = document.getElementById('cloud-status');
+        if (!el) return;
+        const styles = {
+          success: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800',
+          warning: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800',
+          error: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800',
+          info: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+        };
+        el.className = 'inline-flex items-center px-2.5 py-1.5 rounded-full text-[10px] sm:text-xs font-medium border ' + (styles[mode] || styles.info);
+        el.textContent = message;
+      }
+
+      async function callMehrabFunction(functionName, payload) {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/${functionName}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        let result;
+        try {
+          result = await response.json();
+        } catch (_) {
+          throw new Error(`پاسخ نامعتبر از سرور (${response.status})`);
+        }
+
+        if (!response.ok || result?.error) {
+          throw new Error(result?.error || `خطای سرور (${response.status})`);
+        }
+        return result;
+      }
+
+      async function initializeCloudSession() {
+        setCloudStatus('در حال اتصال…', 'info');
+        let token = null;
+        let externalUserId = null;
+
+        try {
+          token = sessionStorage.getItem(SESSION_STORAGE_KEY);
+
+          // اگر توکن نشست قبلی در همین زبانه موجود است، ابتدا اعتبارش را بررسی می‌کنیم.
+          if (token) {
+            try {
+              const verified = await callMehrabFunction('verify-session', { session_token: token });
+              if (verified?.ok && verified?.authenticated && verified?.user?.id) {
+                externalUserId = String(verified.user.id);
+              } else {
+                token = null;
+                sessionStorage.removeItem(SESSION_STORAGE_KEY);
+              }
+            } catch (_) {
+              token = null;
+              sessionStorage.removeItem(SESSION_STORAGE_KEY);
+            }
+          }
+
+          // اگر نشست معتبر نداریم، از داده تازه SDK ایتا برای ورود استفاده می‌کنیم.
+          if (!token || !externalUserId) {
+            const initData = window.Eitaa?.WebApp?.initData;
+            if (!initData) {
+              throw new Error('برنامه را از داخل ایتا باز کنید تا ورود انجام شود.');
+            }
+            const auth = await callMehrabFunction('eitaa-auth', { initData });
+            if (!auth?.ok || !auth?.session_token || !auth?.user?.id) {
+              throw new Error('ورود به مِحراب کامل نشد.');
+            }
+            token = auth.session_token;
+            externalUserId = String(auth.user.id);
+            sessionStorage.setItem(SESSION_STORAGE_KEY, token);
+          }
+
+          cloudSessionToken = token;
+          cloudUserId = externalUserId;
+          STORAGE_KEY = `${STORAGE_KEY_BASE}_${externalUserId}`;
+
+          // بازیابی نسخه محلی همین کاربر؛ داده کاربران دیگر با هم مخلوط نمی‌شود.
+          const localRaw = localStorage.getItem(STORAGE_KEY);
+          const localState = loadState();
+          const localModifiedAt = Number(localStorage.getItem(`${STORAGE_KEY}_modified_at`) || 0);
+          const remote = await callMehrabFunction('get-user-data', { session_token: token });
+          const hasRemoteState = Boolean(
+            remote?.state && typeof remote.state === 'object' && Object.keys(remote.state).length > 0
+          );
+          const remoteModifiedAt = Date.parse(remote?.updated_at || '') || 0;
+
+          cloudReady = true;
+          if (hasRemoteState && localRaw && localModifiedAt > remoteModifiedAt) {
+            // اگر نسخه محلی هنگام قطع اینترنت جدیدتر باشد، همان نسخه به سرور فرستاده می‌شود.
+            state = localState;
+            scheduleCloudSave();
+          } else if (hasRemoteState) {
+            state = normalizeState(remote.state);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(`${STORAGE_KEY}_modified_at`, String(remoteModifiedAt || Date.now()));
+          } else {
+            state = localState;
+            scheduleCloudSave();
+          }
+
+          setCloudStatus('همگام‌سازی ابری فعال', 'success');
+        } catch (error) {
+          cloudReady = false;
+          setCloudStatus('ذخیره محلی؛ اتصال ابری برقرار نشد', 'warning');
+          console.warn('Mehrab cloud initialization:', error?.message || error);
+        }
+      }
+
+      function scheduleCloudSave() {
+        if (!cloudReady || !cloudSessionToken) return;
+        if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(() => {
+          cloudSaveTimer = null;
+          saveCloudState();
+        }, 900);
+      }
+
+      async function saveCloudState() {
+        if (!cloudReady || !cloudSessionToken) return;
+        if (cloudSaveInFlight) {
+          cloudSavePending = true;
+          return;
+        }
+
+        cloudSaveInFlight = true;
+        const snapshot = JSON.parse(JSON.stringify(state));
+
+        try {
+          await callMehrabFunction('save-user-data', {
+            session_token: cloudSessionToken,
+            state: snapshot
+          });
+          setCloudStatus('همگام‌سازی شد', 'success');
+        } catch (error) {
+          setCloudStatus('خطا در همگام‌سازی؛ نسخه محلی محفوظ است', 'error');
+          console.warn('Mehrab cloud save:', error?.message || error);
+        } finally {
+          cloudSaveInFlight = false;
+          if (cloudSavePending) {
+            cloudSavePending = false;
+            scheduleCloudSave();
+          }
         }
       }
 
@@ -1844,8 +2018,9 @@
       /* =========================================
          INIT
       ========================================= */
-      document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('today-date-badge').textContent = formatFaDate(new Date());
+        await initializeCloudSession();
         initShamsiDatePicker();
         applyTheme();
         renderAll();
